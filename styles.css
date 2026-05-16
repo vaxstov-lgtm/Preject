@@ -1,0 +1,19 @@
+.pdf-reviews-progress {
+  margin-top: 0.5em;
+  font-family: var(--font-monospace);
+  font-size: 0.9em;
+  color: var(--text-muted);
+}
+
+.pdf-reviews-cost-estimate {
+  margin-top: 0.5em;
+  padding: 0.5em 0.75em;
+  border-left: 3px solid var(--interactive-accent);
+  background: var(--background-secondary);
+  font-size: 0.85em;
+  color: var(--text-muted);
+}
+
+.pdf-reviews-cost-estimate b {
+  color: var(--text-normal);
+}

@@ -1,0 +1,9 @@
+{
+  "id": "pdf-reviews-linker",
+  "name": "PDF Reviews & Linker",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Generate ringkasan review tiap PDF di vault (atau folder eksternal) dan auto-link antar review berdasarkan kemiripan topik. Pakai Claude API untuk review & verifikasi relasi, Voyage AI untuk embedding.",
+  "author": "Preject",
+  "isDesktopOnly": true
+}
