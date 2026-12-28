@@ -37,14 +37,18 @@ Alur harian yang harus terasa ringan:
 ### 3. Model data
 
 **User**
-`id, nama, email, zona_waktu, kode_referal, paket, dibuat_pada`
+`id, nama, email, zona_waktu, kode_referal, paket, dibuat_pada,
+bahasa_antarmuka (kode BCP 47), ikut_bahasa_perangkat (bool),
+bahasa_insight (kode BCP 47 atau "ikut_antarmuka"),
+bahasa_draf_pesan ("ikut_antarmuka" | "bahasa_orangnya" | kode BCP 47)`
 
 **Person** (satu catatan tentang satu orang)
 
 Kelompok Identitas
 `nama_lengkap (wajib, satu-satunya kolom wajib), nama_panggilan, tanggal_lahir,
 tahun_lahir_tersembunyi (bool), kota, pekerjaan, kategori_hubungan
-(sahabat | teman_dekat | teman | teman_kerja | kenalan | keluarga), cara_kenal, foto`
+(sahabat | teman_dekat | teman | teman_kerja | kenalan | keluarga), cara_kenal, foto,
+bahasa_yang_dia_pakai[] (tag, kode BCP 47 atau nama bebas)`
 
 Kelompok Status dan relasi
 `status (lajang | berpacaran | bertunangan | berkeluarga | bercerai | tidak_disebutkan),
@@ -229,7 +233,53 @@ batas, sinkron tanpa batas, dan ekspor data. Undangan tidak pernah membawa data 
 - Hapus akun menghapus semua data dalam 30 hari, termasuk salinan di sisi mitra sinkron
   yang belum pernah dibuka.
 
-### 11. Arah desain
+### 11. Bahasa dan pelokalan
+
+Sembilan bahasa di versi pertama: Bahasa Indonesia, English, Español,
+Português (Brasil), Français, Deutsch, 中文（简体）, 日本語, dan العربية.
+Pemilih bahasa muncul di dua tempat: tombol bola dunia di bilah atas, dan satu kartu
+penuh di Pengaturan.
+
+**Satu aturan yang tidak boleh dilanggar.** Orbit menerjemahkan antarmukanya sendiri:
+label, tombol, pengingat, dan kalimat yang ditulis AI. Orbit tidak pernah menulis ulang
+apa yang kamu ketik. Nama orang, isi kolom biodata, dan catatanmu tetap persis seperti
+aslinya, bahasa apa pun yang kamu pilih. Saklar "terjemahkan catatan yang kutulis" ada
+di Pengaturan dalam keadaan mati permanen, supaya aturan ini terlihat, bukan cuma
+tersirat.
+
+**Cara kerjanya.** Pakai pendekatan gaya gettext dengan kunci berupa teks sumber, bukan
+kode seperti `home.title`. Kunci yang belum diterjemahkan tampil apa adanya, jadi
+menambah teks baru tidak pernah merusak bahasa lain. Berkas bahasa dimuat saat dipilih,
+bukan semuanya di awal. Pilihan disimpan di perangkat dan dipulihkan saat dibuka lagi.
+Kalau belum pernah memilih, ikuti bahasa perangkat, dan jatuh ke Bahasa Indonesia kalau
+bahasa itu belum ada.
+
+**Kanan ke kiri.** Bahasa Arab menjalankan seluruh tata letak dengan `dir="rtl"`:
+bilah sisi, navigasi, garis waktu, dan laci mobile pindah sisi, dan ikon arah
+(chevron, panah kembali, panah tren) dicerminkan. Ikon yang bukan arah tidak dicerminkan.
+Teks Latin di dalam halaman kanan ke kiri tetap mengalir kiri ke kanan: setiap elemen
+yang membawa teks diberi `dir="auto"` supaya tanda baca tidak melompat ke sisi yang salah.
+
+**Hal yang tidak bisa lewat kamus biasa.** Inisial hari dalam kalender perlu tabel
+tersendiri per bahasa, karena satu huruf bisa mewakili dua hari berbeda. Tanggal, angka,
+mata uang, dan jarak waktu relatif ("9 hari lalu") pakai `Intl` dengan locale yang
+sedang aktif, bukan string yang dirangkai sendiri.
+
+**Bahasa per orang.** Kolom `bahasa_yang_dia_pakai` di setiap catatan dipakai dua hal:
+draf pesan ditulis dalam bahasa orangnya kalau pengguna memilih itu, dan kartu identitas
+menampilkan chip kecil yang menyebut bahasa draf. Ini terpisah dari bahasa antarmuka.
+Kamu bisa memakai Orbit dalam Bahasa Indonesia dan tetap menulis draf ke Mira dalam Norsk.
+
+**Bahasa insight AI.** Ada pengaturannya sendiri, karena orang sering ingin antarmuka
+dalam bahasa ibunya tapi analisis dalam bahasa kerjanya. Nilai bawaannya mengikuti
+antarmuka. Kutipan dari catatan pengguna di dalam insight tidak diterjemahkan, dikutip
+apa adanya.
+
+**Tes pelokalan.** Setiap bahasa harus lolos: berkas termuat, `html lang` dan `dir`
+benar, tidak ada gulir mendatar di 375, 768, dan 1440 piksel, dan tidak ada galat
+konsol. Jalankan untuk semua layar, bukan cuma beranda.
+
+### 12. Arah desain
 
 Ikuti `index.html`. Ringkasnya:
 - Palet terakota hangat, bukan biru korporat. Latar kertas hangat `#F6F3EE`,
@@ -242,7 +292,7 @@ Ikuti `index.html`. Ringkasnya:
 - Mobile dulu. Navigasi bawah maksimal lima butir. Target sentuh minimal 44 piksel.
 - Hormati `prefers-reduced-motion`.
 
-### 12. Teknologi yang disarankan
+### 13. Teknologi yang disarankan
 
 - Mobile: React Native atau Flutter. Penyimpanan lokal terenkripsi (SQLCipher atau Realm).
 - Web: Next.js dengan React, Tailwind, dan komponen headless.
@@ -253,7 +303,7 @@ Ikuti `index.html`. Ringkasnya:
 - Notifikasi: penjadwalan lokal, bukan push dari server, supaya tanggal lahir tidak
   perlu meninggalkan perangkat.
 
-### 13. Kriteria selesai untuk versi pertama
+### 14. Kriteria selesai untuk versi pertama
 
 1. Bisa membuat catatan dengan hanya mengisi nama, lalu melengkapinya bertahap.
 2. Kelengkapan dan level terhitung otomatis dan terlihat di tiga tempat.
@@ -264,8 +314,11 @@ Ikuti `index.html`. Ringkasnya:
 7. `catatan_khusus` terbukti tidak pernah keluar lewat jalur mana pun. Tulis tesnya.
 8. Mode gelap dan terang sama rapinya di 375, 768, 1024, dan 1440 piksel.
 9. Ekspor JSON berisi semua data pengguna.
+10. Sembilan bahasa bisa dipilih dan diganti tanpa memuat ulang halaman, pilihannya
+    bertahan setelah aplikasi ditutup, dan Bahasa Arab tampil kanan ke kiri dengan benar
+    di semua layar.
 
-### 14. Di luar lingkup versi pertama
+### 15. Di luar lingkup versi pertama
 
 Obrolan dalam aplikasi, umpan sosial, impor otomatis dari media sosial, pencocokan
 jodoh, penilaian orang dengan skor yang terlihat orang lain, dan rekomendasi hadiah
@@ -285,4 +338,8 @@ Kalau kamu butuh satu paragraf saja untuk alat seperti v0 atau Lovable:
 > sinkron biodata antar pengguna dengan izin per kolom, berbagi lewat tautan yang bisa
 > kedaluwarsa, dan insight AI tentang cara mendekati serta rencana pertemanan 30, 90, dan
 > 365 hari. Palet terakota hangat, mode gelap, mobile dulu, navigasi sidebar di desktop
-> dan navigasi bawah di mobile. Catatan khusus tidak pernah bisa dibagikan.
+> dan navigasi bawah di mobile. Catatan khusus tidak pernah bisa dibagikan. Sediakan
+> pemilih bahasa dengan sembilan bahasa (Indonesia, Inggris, Spanyol, Portugis Brasil,
+> Prancis, Jerman, Mandarin, Jepang, Arab), termasuk tata letak kanan ke kiri untuk Arab.
+> Yang diterjemahkan hanya antarmuka dan tulisan AI. Catatan yang ditulis pengguna
+> dibiarkan apa adanya.
